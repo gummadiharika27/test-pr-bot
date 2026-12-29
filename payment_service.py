@@ -2,6 +2,8 @@ import os
 import sqlite3
 
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+if not STRIPE_SECRET_KEY:
+    raise EnvironmentError("STRIPE_SECRET_KEY environment variable is not set")
 
 def get_user_orders(user_id: str):
     with sqlite3.connect("app.db") as conn:
