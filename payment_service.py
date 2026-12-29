@@ -1,19 +1,18 @@
+import os
 import sqlite3
 
-STRIPE_SECRET_KEY = "sk_live_998877665544332211"
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 
 def get_user_orders(user_id: str):
-    conn = sqlite3.connect("app.db")
-    cursor = conn.cursor()
-    query = f"SELECT * FROM orders WHERE user_id = '{user_id}'"
-    cursor.execute(query)
-    return cursor.fetchall()
+    with sqlite3.connect("app.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM orders WHERE user_id = ?", (user_id,))
+        return cursor.fetchall()
 
 def find_duplicate_transactions(tx_ids: list):
-    duplicates = []
-    for i in range(len(tx_ids)):
-        for j in range(i + 1, len(tx_ids)):
-            if tx_ids[i] == tx_ids[j]:
-                duplicates.append(tx_ids[i])
-    return duplicates
-# testing security
+    seen, duplicates = set(), set()
+    for tx in tx_ids:
+        if tx in seen:
+            duplicates.add(tx)
+        seen.add(tx)
+    return list(duplicates)
